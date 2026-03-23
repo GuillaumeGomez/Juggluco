@@ -59,7 +59,7 @@ extern uint32_t getConnectTime(const int allindex);
 extern void setConnectTime(const int allindex,uint32_t tim);
 constexpr const std::string_view hostnames[]{
 //List of hostnames to Juggluco connect: https://github.com/j-kaltes/jugglucoconnect
-#include "jugglucoconnect.h"
+"servername.org"
 };
 constexpr int nrhostnames=std::size(hostnames);
 #include <zlib.h>
@@ -537,78 +537,8 @@ time_t oldTwilioTimes=0;
 //#define   TWILIOACCOUNT  //       TWILIO_ACCOUNT_SID
 //#define USERPASSBASE64  //base64 TWILIO_ACCOUNT_SID:TWILIO_AUTH_TOKEN
 juice_agent *createAgent(int allindex) {
-    static initJuice el;
-    LOGGER("createAgent(%d)\n",allindex);
-              
-    static   juice_turn_server_t default_turn_servers[]{
-        #include "turnservers.hpp"
-        /*
-        for example:
-        {
-        .host="relay1.expressturn.com",
-        .username="efPU52K4SLOQ34W2QY",
-        .password="1TJPNFxHKXrZfelz",
-        .port=3480
-        } */
-         };
-
-    static constexpr const  int defaultservercount=sizeof(default_turn_servers)/sizeof(default_turn_servers[0]);
-    const juice_turn_server_t *turn_servers;
-    int servercount;
-
-    juice_turn_server_t conf_server;
-    if(backup->getupdatedata()->NRturnserver) {
-        conf_server.host=backup->getupdatedata()->turnserver[0].hostname;
-        conf_server.username=backup->getupdatedata()->turnserver[0].username;
-        conf_server.password=backup->getupdatedata()->turnserver[0].password;
-        conf_server.port=backup->getupdatedata()->turnserver[0].port;
-        servercount=1;
-        turn_servers=&conf_server;
-        }
-    else {
-        servercount=defaultservercount;
-        turn_servers=default_turn_servers;
-        {
-        static std::mutex mut;
-        std::lock_guard<std::mutex> lck(mut);
-        auto now=time(nullptr);
-        if(now>=oldTwilioTimes) {
-                const auto url{"https://api.twilio.com/2010-04-01/Accounts/" TWILIOACCOUNT  "/Tokens.json"sv};
-                const std::span<const char> input{(const char *)nullptr,0};
-                const std::string_view header{"\r\nAuthorization: Basic " USERPASSBASE64 };
-                auto [resbody,code]=ContextHTTPS::getContext().postRequest("api.twilio.com",443,url,input,header);
-                if(code==201) {
-                     auto [user,pass]=getloginpass(resbody.data(),resbody.size());
-                     LOGGER("TWILIO: user=%s pass=%s\n",user,pass);
-                     static std::string username;
-                     static std::string password;
-                     username=user;
-                     password=pass;
-                     oldTwilioTimes=now+24*60*60;
-                     default_turn_servers[2].username=username.data();
-                     default_turn_servers[2].password=password.data();
-                     }
-               else {
-                  LOGGER("TWILIO ERROR: code=%d\n",code);
-                  }
-                 }
-           }
-        }
-      juice_config_t config1{
-            .concurrency_mode=JUICE_CONCURRENCY_MODE_THREAD,
-            .stun_server_host = "stun.l.google.com",
-            .stun_server_port = 19302,
-            .turn_servers=(juice_turn_server_t*)  turn_servers,
-            .turn_servers_count=servercount,  
-            .cb_state_changed = on_state_changed1,
-            .cb_candidate = on_candidate1,
-            .cb_gathering_done = on_gathering_done1,
-            .cb_recv = on_recv1,
-            .user_ptr=(void*)(long)allindex
-            };
-       auto*ret= juice_create(&config1);
-       LOGGER("end createAgent(%d)=%p\n",allindex,ret);
-       return ret;
+    LOGAR("yoloooooooooooooooo");
+    return NULL;
       };
 
 extern void   recreateAgents();
